@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outage Museum</title>
+<meta name="description" content="Eleven famous outages, rebuilt small enough to run on a laptop, and twelve safeguards tried on each of them.">
+<style>
+@font-face { font-family: Archivo; src: url({{.Font}}) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+{{.Style}}
+</style>
+
+<header>
+  <h1>Outage Museum</h1>
+  <p class="lead">Eleven famous outages, rebuilt with real servers and small enough to run on a laptop. Each line below shows what users got for about nine seconds. Red means no answer, or damage done.</p>
+  <p class="lead">Choose a safeguard to see which of them it would have stopped.</p>
+</header>
+
+<main>
+<section class="wall" aria-label="Safeguards and outages">
+  <div class="choose">
+    <label for="pick" class="small-only">Safeguard</label>
+    <select id="pick" class="small-only"></select>
+    <div id="picks" role="radiogroup" aria-label="Safeguard"></div>
+  </div>
+  <div class="lines">
+    <div class="about" aria-live="polite"><p id="means"></p><button id="watch" type="button">Watch in real time</button></div>
+    <div id="rows"></div>
+    <p class="hint">Choose an outage to read its story.</p>
+  </div>
+</section>
+
+<article id="story" tabindex="-1" aria-label="The chosen outage"></article>
+
+<section>
+  <h2>Get paged</h2>
+  <p>You can also repair nine of these outages yourself, while they go on. <code>museum oncall</code> breaks something and wakes you up. You see logs, recent changes and a list of things to do, and some of them make it worse. An AI agent can work the same shift with <code>museum mcp</code>.</p>
+</section>
+
+<section>
+  <h2>What came out</h2>
+  <ol class="findings">
+  {{range .Findings}}<li><h3>{{.Head}}</h3><p>{{.Text}}</p></li>
+  {{end}}</ol>
+</section>
+
+<section>
+  <h2>Every safeguard on every outage</h2>
+  <p>The number is the damage that was left, compared with the outage as it happened. An empty place means that the safeguard had nowhere to go. "Stopped" means a tenth of the damage or less.</p>
+  <div class="scroll"><table id="all"></table></div>
+</section>
+
+<section>
+  <h2>How far to trust this</h2>
+  <ul class="plain">
+    <li>These are small rebuilds. They show that a safeguard works against this kind of failure, not that it would have saved the company that day.</li>
+    <li>Where each safeguard plugs in was one person's choice. Every choice is written down in the story of the outage, and in the code.</li>
+    <li>Hours are pressed into seconds, so the numbers are only good for comparing the lines on this page with each other.</li>
+    <li>Each case was run {{.Results.Times}} times on {{.Results.Date}} ({{.Results.Machine}}). The lines show the run in the middle, and the numbers are averages.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <p>Made by Shailendra Singh. The code, and how to run an outage yourself: <a href="https://github.com/builtbyshailendra/outage-museum">github.com/builtbyshailendra/outage-museum</a></p>
+  <p>The stories come from the companies' own reports, linked in each one. This project has nothing to do with those companies.</p>
+</footer>
+
+<script>const DATA = {{.Data}};
+{{.Script}}</script>
+</html>
