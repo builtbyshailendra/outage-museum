@@ -2,6 +2,8 @@
 
 Eleven famous outages, rebuilt with real servers and small enough to run on a laptop. Then twelve common safeguards, tried on each of them, to see which would have stopped what.
 
+**[See it live](https://builtbyshailendra.github.io/outage-museum/)**: choose a safeguard and watch the eleven lines change.
+
 ![Eleven lines, one for each outage. Red shows when users got no answer.](docs/museum.png)
 
 ```
@@ -89,7 +91,7 @@ The number is the damage that was left, compared with the outage as it happened.
 | **Cloudflare 2026** | **stopped** 0% | **stopped** 0% | | smaller 17% | | smaller 24% | | | | | | |
 <!-- /table -->
 
-[docs/index.html](docs/index.html) shows the same thing as a page: choose a safeguard and watch the eleven lines change. It's one file, so it opens without a server.
+The [live page](https://builtbyshailendra.github.io/outage-museum/) shows the same thing as pictures. It's one file, [docs/index.html](docs/index.html), so it also opens without a server.
 
 ## How far to trust this
 
