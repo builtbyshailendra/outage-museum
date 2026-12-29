@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
-        with: { go-version-file: go.mod }
+        with: { go-version-file: go.mod, check-latest: true }
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
-        with: { go-version-file: go.mod }
+        with: { go-version-file: go.mod, check-latest: true }
       - run: ls /usr/lib/postgresql/*/bin/postgres && perl -v | head -2
       - name: Every outage still breaks, for the documented reason, and its fix still holds
         run: go test -v -timeout 15m ./internal/exhibits
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
-        with: { go-version-file: go.mod }
+        with: { go-version-file: go.mod, check-latest: true }
       - name: Every shift can be repaired, but not with the obvious wrong idea
         run: go test -v -timeout 15m ./internal/oncall
 
