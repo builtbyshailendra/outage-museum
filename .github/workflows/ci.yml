@@ -1,0 +1,58 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  code:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - run: go test ./internal/names ./internal/world ./internal/study
+      - name: The page and the README match the results
+        run: |
+          go run . page
+          git diff --exit-code
+
+  outages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - run: ls /usr/lib/postgresql/*/bin/postgres && perl -v | head -2
+      - name: Every outage still breaks, for the documented reason, and its fix still holds
+        run: go test -v -timeout 15m ./internal/exhibits
+
+  oncall:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version-file: go.mod }
+      - name: Every shift can be repaired, but not with the obvious wrong idea
+        run: go test -v -timeout 15m ./internal/oncall
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t museum .
+      - run: docker run --rm museum list
+      - run: docker run --rm museum run aws-2025
+      - run: docker run --rm museum run github-2018 --with second-copy
