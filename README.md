@@ -1,10 +1,10 @@
 # Outage Museum
 
-Eleven famous outages, rebuilt with real servers and small enough to run on a laptop. Then twelve common safeguards, tried on each of them, to see which would have stopped what.
+Twelve real outages, rebuilt with real servers and small enough to run on a laptop. Then twelve common safeguards, tried on each of them, to see which would have stopped what.
 
-**[See it live](https://builtbyshailendra.github.io/outage-museum/)**: choose a safeguard and watch the eleven lines change.
+**[See it live](https://builtbyshailendra.github.io/outage-museum/)**: choose a safeguard and watch the twelve lines change.
 
-![Eleven lines, one for each outage. Red shows when users got no answer.](docs/museum.png)
+![One line for each outage. Red shows when users got no answer.](docs/museum.png)
 
 ```
 docker build -t museum https://github.com/builtbyshailendra/outage-museum.git
@@ -39,7 +39,7 @@ An AI agent can do the same shift. `museum mcp` is a [Model Context Protocol](ht
 claude mcp add outage-museum -- docker run --rm -i museum mcp
 ```
 
-Then ask it to take a shift. Company names never appear before the end, because an agent that knows the name knows the answer. It may still recognise the story. Nine of the eleven outages can be repaired this way. At GitLab and GitHub the damage was done before anybody could act.
+Then ask it to take a shift. Company names never appear before the end, because an agent that knows the name knows the answer. It may still recognise the story. Nine of the twelve outages can be repaired this way. At GitLab and GitHub the damage was done before anybody could act. The newest one, at the RIPE NCC, has no shift yet.
 
 I haven't measured any AI model on this yet, so there's no score to quote.
 
@@ -58,6 +58,7 @@ I haven't measured any AI model on this yet, so there's no score to quote.
 | `aws-2025` | A slow worker applied an old DNS plan at the moment that another one deleted it | Three workers, a planner and a DNS server |
 | `cloudflare-2025` | A permission change doubled a file, and the servers had no room for it | PostgreSQL really listing each column twice |
 | `cloudflare-2026` | A clean-up job left out a value and was told to delete everything | The same empty check, and a job that really deletes |
+| `ripe-2026` | A new root certificate was valid only 15 minutes after it was published, and validators threw away everything below it | A real certificate with a fast clock, Go's own certificate check, validators and routers |
 
 Each outage is one file in [internal/exhibits](internal/exhibits). It holds the story, a link to the company's own report, what is different here, and the code that breaks.
 
@@ -66,11 +67,11 @@ A crash is a real process that ends. A lost row was really confirmed to a user a
 ## What came out
 
 <!-- findings -->
-1. **Four safeguards were enough for all eleven.** Roll out in steps, keep the last good version, limit what automation may touch and wait for a second copy. No smaller group did it, and six other groups of the same size would do too.
-2. **Rolling out in steps stopped six, and didn't help with the other five.** It only helps when something is being rolled out. A database switching coasts, a deleted folder and a slow DNS worker aren't rollouts. Knight Capital did roll out in steps. The server it missed was the problem.
-3. **Automatic undo stopped none by itself, and made one worse.** It had a place in ten outages and made five of them shorter. At Knight Capital it raised the damage to 173%, because the old version was the dangerous one. At Google and at Facebook in 2010, undoing the change didn't undo the crowd.
+1. **Four safeguards were enough for all twelve.** Roll out in steps, keep the last good version, limit what automation may touch and wait for a second copy. No smaller group did it, and five other groups of the same size would do too.
+2. **Rolling out in steps stopped six, and didn't help with the other six.** It only helps when something is being rolled out. A database switching coasts, a deleted folder and a slow DNS worker aren't rollouts. Knight Capital did roll out in steps. The server it missed was the problem.
+3. **Automatic undo stopped none by itself, and made one worse.** It had a place in eleven outages and made six of them shorter. At Knight Capital it raised the damage to 171%, because the old version was the dangerous one. At Google and at Facebook in 2010, undoing the change didn't undo the crowd.
 4. **The worst losses raised no alarm.** In the rebuilt GitHub outage, every request was answered after the switch while saved orders were missing. At GitLab, the backups had been failing and the emails that said so were refused. An error rate sees neither.
-5. **Waiting between retries stopped none.** It's about coming back, not about staying up. It thinned out the crowd at Google. At Cloudflare in 2025 it raised the damage to 120%, because servers were still waiting when a good file was already there.
+5. **Waiting between retries stopped none.** It's about coming back, not about staying up. It thinned out the crowd at Google. At Cloudflare in 2025 it raised the damage to 118%, because servers were still waiting when a good file was already there.
 <!-- /findings -->
 
 The number is the damage that was left, compared with the outage as it happened. "Stopped" means a tenth or less. An empty place means that the safeguard had nowhere to go.
@@ -78,17 +79,18 @@ The number is the damage that was left, compared with the outage as it happened.
 <!-- table -->
 | | Roll out in steps | Try it on a copy | Keep the last good version | Undo when users hurt | Refuse old decisions | Limit what automation may touch | Retry slowly, at random | Say no when full | Stop slow work | Carry on with old data | Wait for a second copy | Practise the restore |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Facebook 2010** | | **stopped** 0% | **stopped** 0% | no help 97% | | | no help 92% | smaller 42% | | **stopped** 3% | | |
-| **Knight Capital 2012** | no help 102% | no help 100% | no help 102% | **worse** 173% | **stopped** 0% | **stopped** 0% | | | smaller 32% | | | |
+| **Facebook 2010** | | **stopped** 0% | **stopped** 0% | no help 97% | | | no help 93% | smaller 42% | | **stopped** 3% | | |
+| **Knight Capital 2012** | no help 101% | no help 102% | no help 102% | **worse** 171% | **stopped** 0% | **stopped** 0% | | | smaller 31% | | | |
 | **GitLab 2017** | | | | | | | | | | | **stopped** 0% | smaller 20% |
-| **GitHub 2018** | | | | no help 100% | smaller 37% | **stopped** 0% | | | | | **stopped** 0% | |
-| **Cloudflare 2019** | **stopped** 2% | no help 84% | no help 102% | smaller 16% | | | | no help 106% | **stopped** 0% | | | |
+| **GitHub 2018** | | | | no help 100% | smaller 39% | **stopped** 0% | | | | | **stopped** 0% | |
+| **Cloudflare 2019** | **stopped** 2% | no help 83% | no help 100% | smaller 15% | | | | smaller 68% | **stopped** 0% | | | |
 | **Facebook 2021** | **stopped** 0% | | | smaller 12% | | **stopped** 0% | | | | smaller 45% | | |
 | **CrowdStrike 2024** | **stopped** 8% | **stopped** 0% | **stopped** 2% | no help 100% | | | no help 114% | | | | | |
-| **Google Cloud 2025** | **stopped** 0% | **stopped** 0% | smaller 67% | no help 100% | | | smaller 51% | smaller 43% | | **stopped** 0% | | |
+| **Google Cloud 2025** | **stopped** 0% | **stopped** 0% | smaller 68% | no help 100% | | | smaller 57% | smaller 43% | | **stopped** 0% | | |
 | **AWS 2025** | | | **stopped** 0% | smaller 15% | **stopped** 0% | **stopped** 0% | | | **stopped** 0% | **stopped** 0% | | |
-| **Cloudflare 2025** | **stopped** 3% | **stopped** 0% | **stopped** 3% | smaller 47% | | **stopped** 0% | **worse** 120% | | | | | |
+| **Cloudflare 2025** | **stopped** 2% | **stopped** 0% | **stopped** 2% | smaller 47% | | **stopped** 0% | **worse** 118% | | | | | |
 | **Cloudflare 2026** | **stopped** 0% | **stopped** 0% | | smaller 17% | | smaller 24% | | | | | | |
+| **RIPE NCC 2026** | | **stopped** 0% | **stopped** 0% | smaller 43% | | **stopped** 0% | | | | | | |
 <!-- /table -->
 
 The [live page](https://builtbyshailendra.github.io/outage-museum/) shows the same thing as pictures. It's one file, [docs/index.html](docs/index.html), so it also opens without a server.

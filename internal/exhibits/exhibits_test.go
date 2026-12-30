@@ -65,6 +65,7 @@ func TestOutages(t *testing.T) {
 		{"aws-2025", 40, "which doesn't exist", world.Fence, 2},
 		{"cloudflare-2025", 30, "index out of range [200] with length 200", world.LastGood, 6},
 		{"cloudflare-2026", 20, "", world.TryFirst, 2},
+		{"ripe-2026", 5, "certificate has expired or is not yet valid", world.LastGood, 1},
 	} {
 		t.Run(x.id, func(t *testing.T) {
 			r, said := play(t, x.id)

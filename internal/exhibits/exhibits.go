@@ -44,7 +44,7 @@ const failedRequests = "% of requests failed"
 
 // All is every exhibit, oldest first.
 var All = []Exhibit{facebook2010, knight2012, gitlab2017, github2018, cloudflare2019, facebook2021, crowdstrike2024,
-	google2025, aws2025, cloudflare2025, cloudflare2026}
+	google2025, aws2025, cloudflare2025, cloudflare2026, ripe2026}
 
 // Find returns the exhibit with this id.
 func Find(id string) (Exhibit, bool) {
